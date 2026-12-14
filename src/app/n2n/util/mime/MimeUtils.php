@@ -33,6 +33,29 @@ class MimeUtils {
 	const MIME_TYPES_FILE = __DIR__ . DIRECTORY_SEPARATOR . 'mime.types';
 
 	/**
+	 * Media types which content detection (e.g. {@see mime_content_type()}, libmagic) commonly reports for files with
+	 * these extensions, in addition to the media types in {@see self::MIME_TYPES_FILE}. They are returned by
+	 * {@see self::getMimeTypesByExtension()} after the types of the file, so they never become the preferred type.
+	 */
+	const DETECTED_MIME_TYPE_ALIASES = [
+		'csv' => ['text/plain', 'application/csv'],
+		'svg' => ['image/svg', 'text/xml', 'application/xml'],
+		'xml' => ['text/xml'],
+		'json' => ['text/plain'],
+		'docx' => ['application/zip'],
+		'xlsx' => ['application/zip'],
+		'pptx' => ['application/zip'],
+		'odt' => ['application/zip'],
+		'ods' => ['application/zip'],
+		'odp' => ['application/zip'],
+		'doc' => ['application/CDFV2', 'application/x-ole-storage'],
+		'xls' => ['application/CDFV2', 'application/x-ole-storage'],
+		'ppt' => ['application/CDFV2', 'application/x-ole-storage'],
+		'mp3' => ['audio/mp3', 'audio/x-mp3'],
+		'wav' => ['audio/wav', 'audio/wave']
+	];
+
+	/**
 	 * @var string[][]|null lower case extension => media types
 	 */
 	private static ?array $extensionMimeTypes = null;
@@ -51,7 +74,8 @@ class MimeUtils {
 
 	/**
 	 * @param string $extension e.g. <code>png</code> or <code>.png</code>
-	 * @return string[] all media types of the extension, the preferred one first. Empty if the extension is unknown.
+	 * @return string[] all media types of the extension, the preferred one first, followed by the
+	 * 		{@see self::DETECTED_MIME_TYPE_ALIASES}. Empty if the extension is unknown.
 	 */
 	static function getMimeTypesByExtension(string $extension): array {
 		self::load();
@@ -110,6 +134,14 @@ class MimeUtils {
 				}
 				if (!in_array($extension, $mimeTypeExtensions[$mimeTypeKey] ?? [], true)) {
 					$mimeTypeExtensions[$mimeTypeKey][] = $extension;
+				}
+			}
+		}
+
+		foreach (self::DETECTED_MIME_TYPE_ALIASES as $extension => $mimeTypes) {
+			foreach ($mimeTypes as $mimeType) {
+				if (!in_array($mimeType, $extensionMimeTypes[$extension] ?? [], true)) {
+					$extensionMimeTypes[$extension][] = $mimeType;
 				}
 			}
 		}

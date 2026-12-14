@@ -43,6 +43,14 @@ class MimeUtilsTest extends TestCase {
 		$this->assertSame('application/x-sh', MimeUtils::getMimeTypeByExtension('sh'));
 	}
 
+	function testDetectedMimeTypeAliases() {
+		$this->assertSame(['text/csv', 'text/plain', 'application/csv'], MimeUtils::getMimeTypesByExtension('csv'));
+		$this->assertContains('application/zip', MimeUtils::getMimeTypesByExtension('DOCX'));
+		// aliases are never preferred and do not change the reverse mapping
+		$this->assertSame('text/csv', MimeUtils::getMimeTypeByExtension('csv'));
+		$this->assertNotContains('csv', MimeUtils::getExtensionsByMimeType('text/plain'));
+	}
+
 	function testGetExtensionsByMimeType() {
 		$this->assertSame(['jpeg', 'jpg', 'jpe', 'jfif'], MimeUtils::getExtensionsByMimeType('image/jpeg'));
 		$this->assertSame('jpeg', MimeUtils::getExtensionByMimeType('image/jpeg'));

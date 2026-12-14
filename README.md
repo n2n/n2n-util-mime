@@ -21,3 +21,10 @@ The mappings are in [`src/app/n2n/util/mime/mime.types`](src/app/n2n/util/mime/m
 
 To update section 1, replace it with the entries of a newer `/etc/mime.types` that have extensions and remove
 extensions from section 2 which are then listed in section 1.
+
+## Detected media type aliases
+
+Content detection (e.g. `mime_content_type()`) often reports other types than the registered ones, e.g. `text/plain`
+for `csv` or `application/zip` for `docx`. These are listed in `MimeUtils::DETECTED_MIME_TYPE_ALIASES` and returned by
+`getMimeTypesByExtension()` after the registered types, so `getMimeTypeByExtension()` and the reverse lookup are not
+affected.
