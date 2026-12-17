@@ -22,6 +22,7 @@
 namespace n2n\util\mime;
 
 use n2n\util\io\IoUtils;
+use n2n\util\ex\ExUtils;
 
 /**
  * Maps file extensions to media (MIME) types and back, based on the mappings in {@see self::MIME_TYPES_FILE}.
@@ -114,7 +115,7 @@ class MimeUtils {
 			return;
 		}
 
-		$lines = IoUtils::file(self::MIME_TYPES_FILE, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+		$lines = ExUtils::try(fn () => IoUtils::file(self::MIME_TYPES_FILE, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 
 		$extensionMimeTypes = [];
 		$mimeTypeExtensions = [];
